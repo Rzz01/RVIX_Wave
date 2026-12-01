@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum LauncherError: LocalizedError {
     case missingScript
@@ -24,9 +25,8 @@ struct LauncherApp: App {
 }
 
 struct LauncherView: View {
-    @AppStorage("checkoutDirectory") private var checkoutDirectory = ""
     @AppStorage("gameDirectory") private var gameDirectory = ""
-    @State private var status = "选择 Halfwave 源码目录，检查运行环境。"
+    @State private var status = "如果还未配置 Apple 运行库，请导入工具包。"
     @State private var output = ""
     @State private var logURL: URL?
     @State private var running = false
@@ -41,11 +41,23 @@ struct LauncherView: View {
                     .accessibilityHidden(true)
                 Text("Halfwave 启动器").font(.title2.bold())
             }
-            folderRow("Halfwave 源码", path: checkoutDirectory) {
-                if let path = selectFolder("选择 Halfwave 仓库根目录") {
-                    checkoutDirectory = path
-                    invalidateCheck()
+            HStack {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Apple 运行库").font(.headline)
+                    Text("从你下载的 Game Porting Toolkit 磁盘映像导入")
+                        .foregroundStyle(.secondary)
                 }
+                Spacer()
+                Button("导入工具包…") {
+                    let panel = NSOpenPanel()
+                    panel.title = "选择 Apple Game Porting Toolkit 磁盘映像"
+                    panel.canChooseDirectories = false
+                    panel.allowedContentTypes = [.diskImage]
+                    if panel.runModal() == .OK, let url = panel.url {
+                        run(launch: false, toolkit: url)
+                    }
+                }
+                .disabled(running)
             }
             folderRow("游戏文件", path: gameDirectory) {
                 if let path = selectFolder("选择含有 game_scarlett_master.exe 的文件夹") {
@@ -55,7 +67,7 @@ struct LauncherView: View {
             }
             HStack {
                 Button("检查环境") { run(launch: false) }
-                    .disabled(running || checkoutDirectory.isEmpty)
+                    .disabled(running)
                 Button("启动") { run(launch: true) }
                     .buttonStyle(.borderedProminent)
                     .disabled(running || !canLaunch)
@@ -111,19 +123,23 @@ struct LauncherView: View {
         status = "目录已更新。请重新检查。"
     }
 
-    private func run(launch: Bool) {
+    private func run(launch: Bool, toolkit: URL? = nil) {
         running = true
         canLaunch = false
         output = ""
         logURL = nil
-        status = launch ? "正在启动。可以打开日志查看进度。" : "正在检查…"
+        status = toolkit == nil ? (launch ? "正在启动。可以打开日志查看进度。" : "正在检查…") : "正在导入 Apple 运行库…"
         do {
             guard let script = Bundle.main.url(forResource: "preflight", withExtension: "sh") else {
                 throw LauncherError.missingScript
             }
-            var arguments = [script.path, "--repo", checkoutDirectory]
-            if !gameDirectory.isEmpty { arguments += ["--game", gameDirectory] }
-            if launch { arguments.append("--launch") }
+            var arguments = [script.path]
+            if let toolkit {
+                arguments += ["--import-gptk", toolkit.path]
+            } else {
+                if !gameDirectory.isEmpty { arguments += ["--game", gameDirectory] }
+                if launch { arguments.append("--launch") }
+            }
 
             let logDirectory = try FileManager.default.url(
                 for: .applicationSupportDirectory, in: .userDomainMask,
@@ -148,7 +164,7 @@ struct LauncherView: View {
                     let rawOutput = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
                     output = launch ? rawOutput : localizedPreflight(rawOutput)
                     running = false
-                    canLaunch = result == 0 && !gameDirectory.isEmpty
+                    canLaunch = result == 0 && toolkit == nil && !gameDirectory.isEmpty
                     if result != 0 {
                         if launch {
                             status = "启动未完成，请查看日志。"
@@ -157,6 +173,8 @@ struct LauncherView: View {
                         } else {
                             status = "检查未通过，请处理下方列出的问题。"
                         }
+                    } else if toolkit != nil {
+                        status = "Apple 运行库已导入。请检查环境。"
                     } else if launch {
                         status = "游戏进程已退出。"
                     } else if gameDirectory.isEmpty {
@@ -182,23 +200,22 @@ struct LauncherView: View {
         let messages = [
             "OK  Apple Silicon Mac": "通过 · Apple Silicon Mac",
             "OK  Rosetta 2": "通过 · Rosetta 2",
-            "OK  Halfwave checkout: ": "通过 · Halfwave 源码目录：",
-            "OK  Patched Wine runtime: ": "通过 · Halfwave Wine：",
-            "OK  Apple D3DMetal": "通过 · Apple D3DMetal",
-            "OK  Cargo is on PATH for the upstream development launcher.": "通过 · 已找到 Cargo",
-            "MISSING  Patched Wine runtime. Run setup.sh in the Halfwave checkout.":
-                "缺少 · Halfwave Wine。请按上游说明准备 Game Porting Toolkit，再运行仓库里的 setup.sh。",
-            "MISSING  Apple D3DMetal in the selected Wine runtime. Run Halfwave setup with Apple's Game Porting Toolkit.":
-                "缺少 · Apple D3DMetal。请用 Game Porting Toolkit 完成 Halfwave 的运行环境配置。",
-            "MISSING  Cargo. The upstream development launcher builds VIctory when it starts.":
-                "缺少 · Rust/Cargo。Halfwave 的开发启动脚本需要它来编译。",
+            "OK  Precompiled Halfwave and Wine are bundled.": "通过 · 已找到预编译的 VIctory 和 Wine",
+            "OK  Apple D3DMetal is installed locally.": "通过 · Apple D3DMetal 已在本机配置",
+            "OK  Apple D3DMetal is already installed locally.": "通过 · Apple D3DMetal 已在本机配置",
+            "OK  Apple D3DMetal was imported from the selected local disk image.": "通过 · 已从本地磁盘映像导入 Apple D3DMetal",
+            "MISSING  Import the Apple Game Porting Toolkit disk image in the app.":
+                "缺少 · 请点「导入工具包」并选择 Apple 的 Game Porting Toolkit 磁盘映像。",
+            "MISSING  VIctory could not start under bundled Wine. Try the version diagnostic.":
+                "未通过 · VIctory 无法在内置 Wine 中启动。",
             "INFO  No game directory supplied. Only the runtime was checked.":
                 "未检查 · 尚未选择游戏目录。"
         ]
         return report.components(separatedBy: "\n").map { line in
             if let message = messages[line] { return message }
-            for prefix in ["OK  Halfwave checkout: ", "OK  Patched Wine runtime: "] where line.hasPrefix(prefix) {
-                return (messages[prefix] ?? prefix) + line.dropFirst(prefix.count)
+            let prefix = "OK  VIctory runs under bundled Wine: "
+            if line.hasPrefix(prefix) {
+                return "通过 · VIctory 已在内置 Wine 中运行：" + line.dropFirst(prefix.count)
             }
             return line
         }.joined(separator: "\n")

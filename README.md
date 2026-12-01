@@ -1,21 +1,31 @@
-# Halfwave Mac Launcher 0.1.1
+# Halfwave Mac Launcher 0.2.0
 
-Apple Silicon 启动器开发预览。应用可以选择 Halfwave 源码与本地游戏目录，检查运行依赖和支持的游戏版本，并通过 Halfwave 的开发启动脚本启动。此仓库只包含启动器源码、原创图标和测试，使用 [GPL-3.0](LICENSE)。
+Apple Silicon 本地测试版。此版本配套的 Wine 在 macOS 27.2 上编译，最低系统版本为 macOS 27.2。已启用 Rosetta 的用户可以直接使用预编译程序，无需源码、Cargo、Homebrew 或 Xcode。
 
 ## 使用
 
-1. 准备独立的 [Halfwave 源码目录](https://github.com/halfwave50/VIctory-macOS-halfwave50/tree/dda1c436907c776ad947fa4708193909d0f78530) 和项目要求的 Wine、Rosetta、Cargo、Apple Game Porting Toolkit。
-2. 打开 App，选择 Halfwave 源码目录。点击「检查环境」。只选源码目录也能检查开发运行环境。
-3. 有兼容的 Xbox Series 1.0.2.1 游戏目录时，选择该目录并重新检查。校验游戏程序需要 `b3sum`。启动使用 Halfwave 上游 D3DMetal 路径和 720p Series S 配置。
+1. 打开 DMG，将 Halfwave Launcher 拷贝到本地。
+2. 点「导入工具包」，选择自己下载的 Apple Game Porting Toolkit 4.0 beta 3 磁盘映像。程序将运行库导入当前用户的应用数据目录。Apple 运行库未包含在本安装包。
+3. 点「检查环境」。有兼容的 Xbox Series 1.0.2.1 游戏目录时，再选择游戏目录。验证查验使用 VIctory 自带的 PE 检查功能。
 
-## 构建和检查
+测试版使用临时签名，未公证。与上游一样，启动使用 D3DMetal 和 720p Series S 配置。应用不包含游戏资料。
+
+## 从源码构建
+
+`halfwave/` 取自上游提交 `dda1c436907c776ad947fa4708193909d0f78530`。`upstream-source-archives/` 保留实际版本的 CodeWeavers Wine 和其依赖的源码归档。上游自己的 `setup.sh` 会验证这些版本的源码，并使用 `tools/macos/patches` 中的补丁。首次构建需要开发环境。
+
+在源码包根目录执行：
 
 ```sh
-./build.sh 'Halfwave Launcher.app'
-./preflight.sh --repo /path/to/halfwave
-python3 smoke.py ./preflight.sh 'Halfwave Launcher.app/Contents/MacOS/HalfwaveLauncher'
+mkdir -p halfwave/target/crossover halfwave/target/deps-src
+cp upstream-source-archives/crossover-sources-*.tar.gz halfwave/target/crossover/
+cp upstream-source-archives/{SDL2,freetype,gmp,gnutls,nettle}-*.tar.* halfwave/target/deps-src/
+cd halfwave
+./setup.sh
+cd ..
+./package-runtime.sh ./halfwave ./Runtime
+./build.sh ./Runtime ./halfwave 'Halfwave Launcher.app'
+python3 smoke.py ./preflight.sh
 ```
 
-构建脚本从 `AppIcon.png` 生成 macOS 图标，构建面向 Apple Silicon 的 App，再用本地临时签名。预览未经过 Apple 公证。
-
-测试使用合成目录验证环境诊断和路径传递，未覆盖游戏运行。实际进入游戏需要用户自备兼容文件。
+`package-runtime.sh` 从 Wine 的构建输出执行一次干净安装，重新定位自带的开源动态库，并拷贝预编译 VIctory。它不会从已导入 Apple 文件的开发机 Wine 目录复制运行库。应用对应源码和许可证与测试安装包一并提供。
