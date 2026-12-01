@@ -1,5 +1,7 @@
 # Halfwave Mac Launcher 0.2.0
 
+**[下载 macOS 预览版 0.2.0（DMG）](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.0/Halfwave-Launcher-0.2.0.dmg)** · [对应源码（ZIP）](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.0/Halfwave-Launcher-Source-0.2.0.zip)
+
 Apple Silicon 本地测试版。此版本配套的 Wine 在 macOS 27.2 上编译，最低系统版本为 macOS 27.2。已启用 Rosetta 的用户可以直接使用预编译程序，无需源码、Cargo、Homebrew 或 Xcode。
 
 ## 使用
