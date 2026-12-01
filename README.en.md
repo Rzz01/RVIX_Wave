@@ -6,6 +6,8 @@
 
 An unofficial desktop launcher based on the [Halfwave compatibility project](https://github.com/halfwave50/VIctory-macOS-halfwave50). The preview bundles precompiled VIctory and Wine. You can run it without a source checkout, Cargo, Homebrew, or Xcode.
 
+[See the launch flow and component responsibilities](docs/architecture.en.md)
+
 ## Requirements
 
 - Apple Silicon Mac with macOS 27.2 or later

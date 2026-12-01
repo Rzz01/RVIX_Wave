@@ -6,6 +6,8 @@
 
 Apple Silicon 本地测试版。此版本配套的 Wine 在 macOS 27.2 上编译，最低系统版本为 macOS 27.2。已启用 Rosetta 的用户可以直接使用预编译程序，无需源码、Cargo、Homebrew 或 Xcode。
 
+[查看启动链路图和各组件职责](docs/architecture.md)
+
 ## 使用
 
 1. 打开 DMG，将 Halfwave Launcher 拷贝到本地。
