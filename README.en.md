@@ -1,8 +1,8 @@
-# Halfwave Mac Launcher
+# RVIX wave
 
 [简体中文](README.md) · **English**
 
-**[Download the macOS 0.2.0 preview (DMG)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.0/Halfwave-Launcher-0.2.0.dmg)** · [Corresponding source code (ZIP)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.0/Halfwave-Launcher-Source-0.2.0.zip)
+**[Download the macOS 0.2.1 preview (DMG)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-0.2.1.dmg)** · [Corresponding source code (ZIP)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-Source-0.2.1.zip)
 
 An unofficial desktop launcher based on the [Halfwave compatibility project](https://github.com/halfwave50/VIctory-macOS-halfwave50). The preview bundles precompiled VIctory and Wine. You can run it without a source checkout, Cargo, Homebrew, or Xcode.
 
@@ -19,7 +19,7 @@ The DMG contains the launcher and its precompiled open-source runtime. Apple run
 
 ## Getting started
 
-1. Open the DMG and copy Halfwave Launcher to your Mac.
+1. Open the DMG and copy RVIX wave to your Mac.
 2. Click **Import Toolkit** (导入工具包) and select the Apple Game Porting Toolkit DMG you downloaded. The app imports the Apple runtime into your local Application Support folder.
 3. Click **Check Environment** (检查环境). To test gameplay, select the compatible game directory and wait for validation before clicking **Launch** (启动).
 
@@ -37,7 +37,7 @@ cd halfwave
 ./setup.sh
 cd ..
 ./package-runtime.sh ./halfwave ./Runtime
-./build.sh ./Runtime ./halfwave 'Halfwave Launcher.app'
+./build.sh ./Runtime ./halfwave 'RVIX wave.app'
 python3 smoke.py ./preflight.sh
 ```
 

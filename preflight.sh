@@ -59,10 +59,10 @@ fi
 if /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null; then
     pass 'Rosetta 2'
 else
-    fail 'Rosetta 2. Install it with macOS before starting Halfwave.'
+    fail 'Rosetta 2. Install it with macOS before starting RVIX wave.'
 fi
 if [ -x "$runtime/wine/bin/wine" ] && [ -x "$runtime/wine/bin/wineserver" ] && [ -f "$engine" ]; then
-    pass 'Precompiled Halfwave and Wine are bundled.'
+    pass 'Precompiled VIctory and Wine are bundled.'
 else
     fail 'The app bundle is missing the precompiled runtime.'
 fi

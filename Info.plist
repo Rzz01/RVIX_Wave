@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
-    <key>CFBundleDisplayName</key><string>Halfwave 启动器</string>
+    <key>CFBundleDisplayName</key><string>RVIX wave</string>
     <key>CFBundleExecutable</key><string>HalfwaveLauncher</string>
     <key>CFBundleIdentifier</key><string>org.halfwave-launcher.local-preview</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>Halfwave Launcher</string>
+    <key>CFBundleName</key><string>RVIX wave</string>
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.2.0</string>
-    <key>CFBundleVersion</key><string>3</string>
+    <key>CFBundleShortVersionString</key><string>0.2.1</string>
+    <key>CFBundleVersion</key><string>4</string>
     <key>LSMinimumSystemVersion</key><string>27.2</string>
     <key>NSHighResolutionCapable</key><true/>
 </dict>

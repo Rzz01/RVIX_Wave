@@ -1,18 +1,18 @@
-# Halfwave Mac Launcher 0.2.0
+# RVIX wave 0.2.1
 
 **简体中文** · [English](README.en.md)
 
-**[下载 macOS 预览版 0.2.0（DMG）](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.0/Halfwave-Launcher-0.2.0.dmg)** · [对应源码（ZIP）](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.0/Halfwave-Launcher-Source-0.2.0.zip)
+**[下载 macOS 预览版 0.2.1（DMG）](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-0.2.1.dmg)** · [对应源码（ZIP）](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-Source-0.2.1.zip)
 
-Apple Silicon 本地测试版。此版本配套的 Wine 在 macOS 27.2 上编译，最低系统版本为 macOS 27.2。已启用 Rosetta 的用户可以直接使用预编译程序，无需源码、Cargo、Homebrew 或 Xcode。
+RVIX wave 是基于 [Halfwave](https://github.com/halfwave50/VIctory-macOS-halfwave50) 的 Apple Silicon 启动器。此版本配套的 Wine 在 macOS 27.2 上编译，最低系统版本为 macOS 27.2。已启用 Rosetta 的用户可以直接使用预编译程序，无需源码、Cargo、Homebrew 或 Xcode。
 
 [查看启动链路图和各组件职责](docs/architecture.md)
 
 ## 使用
 
-1. 打开 DMG，将 Halfwave Launcher 拷贝到本地。
+1. 打开 DMG，将 RVIX wave 拷贝到本地。
 2. 点「导入工具包」，选择自己下载的 Apple Game Porting Toolkit 4.0 beta 3 磁盘映像。程序将运行库导入当前用户的应用数据目录。Apple 运行库未包含在本安装包。
-3. 点「检查环境」。有兼容的 Xbox Series 1.0.2.1 游戏目录时，再选择游戏目录。验证查验使用 VIctory 自带的 PE 检查功能。
+3. 点「检查环境」。有兼容的 Xbox Series 1.0.2.1 游戏目录时，再选择游戏目录。游戏文件校验使用 VIctory 自带的 PE 检查功能。
 
 测试版使用临时签名，未公证。与上游一样，启动使用 D3DMetal 和 720p Series S 配置。应用不包含游戏资料。
 
@@ -30,7 +30,7 @@ cd halfwave
 ./setup.sh
 cd ..
 ./package-runtime.sh ./halfwave ./Runtime
-./build.sh ./Runtime ./halfwave 'Halfwave Launcher.app'
+./build.sh ./Runtime ./halfwave 'RVIX wave.app'
 python3 smoke.py ./preflight.sh
 ```
 

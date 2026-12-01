@@ -16,7 +16,7 @@ enum LauncherError: LocalizedError {
 
 struct LauncherApp: App {
     var body: some Scene {
-        WindowGroup("Halfwave 启动器") {
+        WindowGroup("RVIX wave") {
             LauncherView()
                 .frame(minWidth: 620, minHeight: 420)
         }
@@ -39,7 +39,7 @@ struct LauncherView: View {
                     .resizable()
                     .frame(width: 48, height: 48)
                     .accessibilityHidden(true)
-                Text("Halfwave 启动器").font(.title2.bold())
+                Text("RVIX wave").font(.title2.bold())
             }
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
@@ -200,7 +200,7 @@ struct LauncherView: View {
         let messages = [
             "OK  Apple Silicon Mac": "通过 · Apple Silicon Mac",
             "OK  Rosetta 2": "通过 · Rosetta 2",
-            "OK  Precompiled Halfwave and Wine are bundled.": "通过 · 已找到预编译的 VIctory 和 Wine",
+            "OK  Precompiled VIctory and Wine are bundled.": "通过 · 已找到预编译的 VIctory 和 Wine",
             "OK  Apple D3DMetal is installed locally.": "通过 · Apple D3DMetal 已在本机配置",
             "OK  Apple D3DMetal is already installed locally.": "通过 · Apple D3DMetal 已在本机配置",
             "OK  Apple D3DMetal was imported from the selected local disk image.": "通过 · 已从本地磁盘映像导入 Apple D3DMetal",
