@@ -19,4 +19,4 @@ The precompiled app includes `gdk-run.exe`, Wine, and the MacBox Metal bridge. U
 
 ## Verification
 
-The development Mac used macOS 27.2 and Game Porting Toolkit 4.0 beta 3. The packaged app imported the toolkit, recognized an authored AMD64 test executable, and ran it to exit code 0 with access to the build tools and upstream checkout blocked. The native MacBox workspace passed 1,023 tests, with 21 ignored. The upstream synthetic Metal suite passed 65 tests. Two resource-binding tests failed and reproduced with a fresh Wine prefix. Commercial title compatibility remains unverified.
+The development Mac used macOS 27.2 and Game Porting Toolkit 4.0 beta 3. After importing the toolkit, the packaged app recognized an authored AMD64 test executable and ran it to exit code 0 with access to the build tools and upstream checkout blocked. The native MacBox workspace passed 1,023 tests, with 21 ignored. The upstream synthetic Metal suite passed 65 tests. Two resource-binding tests failed and reproduced with a fresh Wine prefix. Commercial title compatibility remains unverified.
