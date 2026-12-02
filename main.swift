@@ -25,7 +25,7 @@ struct LauncherApp: App {
 }
 
 struct LauncherView: View {
-    @AppStorage("gameDirectory") private var gameDirectory = ""
+    @AppStorage("titleExecutable") private var titleExecutable = ""
     @State private var status = "如果还未配置 Apple 运行库，请导入工具包。"
     @State private var output = ""
     @State private var logURL: URL?
@@ -59,9 +59,9 @@ struct LauncherView: View {
                 }
                 .disabled(running)
             }
-            folderRow("游戏文件", path: gameDirectory) {
-                if let path = selectFolder("选择含有 game_scarlett_master.exe 的文件夹") {
-                    gameDirectory = path
+            selectionRow("本地程序", path: titleExecutable) {
+                if let path = selectExecutable() {
+                    titleExecutable = path
                     invalidateCheck()
                 }
             }
@@ -90,7 +90,7 @@ struct LauncherView: View {
         .padding(24)
     }
 
-    private func folderRow(_ title: String, path: String, choose: @escaping () -> Void) -> some View {
+    private func selectionRow(_ title: String, path: String, choose: @escaping () -> Void) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 5) {
                 Text(title).font(.headline)
@@ -101,17 +101,17 @@ struct LauncherView: View {
                     .help(path)
             }
             Spacer()
-            Button("选择文件夹…", action: choose)
-                .accessibilityLabel("选择" + title + "文件夹")
+            Button("选择程序…", action: choose)
+                .accessibilityLabel("选择" + title)
                 .disabled(running)
         }
     }
 
-    private func selectFolder(_ title: String) -> String? {
+    private func selectExecutable() -> String? {
         let panel = NSOpenPanel()
-        panel.title = title
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
+        panel.title = "选择本地 x86-64 程序"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         return panel.runModal() == .OK ? panel.url?.path : nil
     }
@@ -120,7 +120,7 @@ struct LauncherView: View {
         canLaunch = false
         output = ""
         logURL = nil
-        status = "目录已更新。请重新检查。"
+        status = "本地程序已更新。请重新检查。"
     }
 
     private func run(launch: Bool, toolkit: URL? = nil) {
@@ -137,7 +137,7 @@ struct LauncherView: View {
             if let toolkit {
                 arguments += ["--import-gptk", toolkit.path]
             } else {
-                if !gameDirectory.isEmpty { arguments += ["--game", gameDirectory] }
+                if !titleExecutable.isEmpty { arguments += ["--title", titleExecutable] }
                 if launch { arguments.append("--launch") }
             }
 
@@ -164,21 +164,21 @@ struct LauncherView: View {
                     let rawOutput = (try? String(contentsOf: log, encoding: .utf8)) ?? ""
                     output = launch ? rawOutput : localizedPreflight(rawOutput)
                     running = false
-                    canLaunch = result == 0 && toolkit == nil && !gameDirectory.isEmpty
+                    canLaunch = result == 0 && toolkit == nil && !titleExecutable.isEmpty
                     if result != 0 {
                         if launch {
                             status = "启动未完成，请查看日志。"
-                        } else if gameDirectory.isEmpty {
-                            status = "环境检查未通过。尚未选择游戏目录。"
+                        } else if titleExecutable.isEmpty {
+                            status = "环境检查未通过。尚未选择本地程序。"
                         } else {
                             status = "检查未通过，请处理下方列出的问题。"
                         }
                     } else if toolkit != nil {
                         status = "Apple 运行库已导入。请检查环境。"
                     } else if launch {
-                        status = "游戏进程已退出。"
-                    } else if gameDirectory.isEmpty {
-                        status = "环境检查通过。请选择游戏文件夹。"
+                        status = "程序已退出。"
+                    } else if titleExecutable.isEmpty {
+                        status = "环境检查通过。请选择本地程序。"
                     } else {
                         status = "检查通过，可以启动。"
                     }
@@ -200,22 +200,22 @@ struct LauncherView: View {
         let messages = [
             "OK  Apple Silicon Mac": "通过 · Apple Silicon Mac",
             "OK  Rosetta 2": "通过 · Rosetta 2",
-            "OK  Precompiled VIctory and Wine are bundled.": "通过 · 已找到预编译的 VIctory 和 Wine",
+            "OK  Precompiled MacBox GDK and Wine are bundled.": "通过 · 已找到预编译的 MacBox GDK 和 Wine",
             "OK  Apple D3DMetal is installed locally.": "通过 · Apple D3DMetal 已在本机配置",
             "OK  Apple D3DMetal is already installed locally.": "通过 · Apple D3DMetal 已在本机配置",
             "OK  Apple D3DMetal was imported from the selected local disk image.": "通过 · 已从本地磁盘映像导入 Apple D3DMetal",
             "MISSING  Import the Apple Game Porting Toolkit disk image in the app.":
                 "缺少 · 请点「导入工具包」并选择 Apple 的 Game Porting Toolkit 磁盘映像。",
-            "MISSING  VIctory could not start under bundled Wine. Try the version diagnostic.":
-                "未通过 · VIctory 无法在内置 Wine 中启动。",
-            "INFO  No game directory supplied. Only the runtime was checked.":
-                "未检查 · 尚未选择游戏目录。"
+            "MISSING  MacBox GDK could not start under bundled Wine. Try the version diagnostic.":
+                "未通过 · MacBox GDK 无法在内置 Wine 中启动。",
+            "INFO  No title executable supplied. Only the runtime was checked.":
+                "未检查 · 尚未选择本地程序。"
         ]
         return report.components(separatedBy: "\n").map { line in
             if let message = messages[line] { return message }
-            let prefix = "OK  VIctory runs under bundled Wine: "
+            let prefix = "OK  MacBox GDK runs under bundled Wine: "
             if line.hasPrefix(prefix) {
-                return "通过 · VIctory 已在内置 Wine 中运行：" + line.dropFirst(prefix.count)
+                return "通过 · MacBox GDK 已在内置 Wine 中运行：" + line.dropFirst(prefix.count)
             }
             return line
         }.joined(separator: "\n")

@@ -3,17 +3,28 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-    echo 'Usage: package-runtime.sh <built Halfwave checkout> <new runtime directory>' >&2
+    echo 'Usage: package-runtime.sh <built MacBox checkout> <new runtime directory>' >&2
     exit 2
 fi
 checkout=$(CDPATH= cd -- "$1" && pwd -P)
 runtime=$2
+root=$(CDPATH= cd -- "$(dirname "$0")" && pwd -P)
+revision=$(git -C "$checkout" rev-parse HEAD)
+expected_revision=$(sed -n '2p' "$root/upstream.txt")
+[ "$revision" = "$expected_revision" ] || {
+    echo 'The MacBox checkout must match the pinned commit in upstream.txt.' >&2; exit 1
+}
+
 build="$checkout/target/crossover/build"
 deps="$checkout/target/deps/lib"
-engine="$checkout/target/x86_64-pc-windows-gnullvm/release/victory.exe"
+engine="$checkout/target/x86_64-pc-windows-gnullvm/release/gdk-run.exe"
+bridge="$checkout/target/metal"
+[ -f "$bridge/x86_64-windows/macbox_metal.dll" ] && [ -f "$bridge/x86_64-unix/macbox_metal.so" ] || {
+    echo 'Build the MacBox Metal bridge with setup.sh first.' >&2; exit 1
+}
 prefix=$(sed -n 's/^prefix = //p' "$build/Makefile")
 case "$prefix" in /*) ;; *) echo 'Cannot determine the Wine build prefix.' >&2; exit 1 ;; esac
-[ -f "$engine" ] || { echo 'Build VIctory with Halfwave setup first.' >&2; exit 1; }
+[ -f "$engine" ] || { echo 'Build MacBox with its setup first.' >&2; exit 1; }
 [ ! -e "$runtime" ] || { echo 'Use a new runtime output directory.' >&2; exit 2; }
 
 stage=$(mktemp -d)
@@ -43,14 +54,17 @@ for dependency in gmp.10 nettle.8 hogweed.6 gnutls.30 freetype.6 SDL2-2.0.0; do
     /usr/bin/codesign --force --sign - "$lib"
 done
 
-cp "$engine" "$stage/runtime/victory.exe"
+cp "$engine" "$stage/runtime/gdk-run.exe"
 strip_tool="${LLVM_STRIP:-/opt/homebrew/opt/llvm/bin/llvm-strip}"
 if [ -x "$strip_tool" ]; then
-    "$strip_tool" --strip-debug "$stage/runtime/victory.exe"
+    "$strip_tool" --strip-debug "$stage/runtime/gdk-run.exe"
 fi
-if [ -f "$checkout/.launcher-upstream-revision" ]; then
-    cp "$checkout/.launcher-upstream-revision" "$stage/runtime/HALFWAVE_REVISION"
-else
-    git -C "$checkout" rev-parse HEAD > "$stage/runtime/HALFWAVE_REVISION"
-fi
+printf '%s\n' "$revision" > "$stage/runtime/MACBOX_REVISION"
+mkdir -p "$stage/runtime/metal/x86_64-windows" "$stage/runtime/metal/x86_64-unix"
+cp "$bridge/x86_64-windows/macbox_metal.dll" "$stage/runtime/metal/x86_64-windows/"
+cp "$bridge/x86_64-unix/macbox_metal.so" "$stage/runtime/metal/x86_64-unix/"
+# Keep the tuning values at the same revision as the bundled engine.
+sed -n '/^# Generic Apple Silicon/,/^# Convert POSIX/{ /^# Convert POSIX/d; p; }' \
+    "$checkout/tools/macos/run.sh" > "$stage/runtime/macbox-defaults.sh"
+grep -q '^d MACBOX_DSTORAGE_WORKERS ' "$stage/runtime/macbox-defaults.sh"
 mv "$stage/runtime" "$runtime"

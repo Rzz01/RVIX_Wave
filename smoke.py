@@ -27,21 +27,20 @@ def check(program, arguments, status, expected, environment):
 source = Path(sys.argv[1]).resolve()
 with tempfile.TemporaryDirectory(prefix="halfwave-smoke-") as directory:
     root = Path(directory)
-    game = root / "Game fixture"
+    executable = root / "Sample title" / "sample.exe"
     script = root / "preflight.sh"
     shutil.copy2(source, script)
     runtime = root / "Runtime"
     state = root / "Library/Application Support/Halfwave Launcher"
-    wine = state / "Runtime-0.2.0/wine"
+    wine = state / "Runtime-MacBox/wine"
     env = {"HOME": str(root), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}
     command = ["/bin/sh", str(script)]
-    game_args = ["--game", str(game)]
-    expected = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93"
-    fake_wine = f"""#!/bin/sh
+    title_args = ["--title", str(executable)]
+    fake_wine = """#!/bin/sh
 case "$2" in
-    --version) echo 'victory 0.1.0' ;;
-    inspect) printf 'blake3  %s\\n' "$(cat "$HOME/fixture-hash")" ;;
-    *) printf 'exe=%s\\ngame=%s\\nargs=%s|%s\\n' "$4" "$VICTORY_GAME_DIR" "$5" "$6" ;;
+    --version) echo 'macbox-gdk 0.1.0' ;;
+    inspect) printf 'kind  %s\n' "$(cat "$HOME/fixture-kind")" ;;
+    *) printf 'exe=%s\ngame=%s\nargs=%s|%s\n' "$4" "$MACBOX_GAME_DIR" "$5" "$6" ;;
 esac
 """
     check(command, ["--help"], 0, ["Usage:"], env)
@@ -49,31 +48,29 @@ esac
     check(command, [], 1, ["missing the precompiled runtime"], env)
     fixture(runtime / "wine/bin/wine", fake_wine, executable=True)
     fixture(runtime / "wine/bin/wineserver", fake_wine, executable=True)
-    fixture(runtime / "victory.exe", "test fixture")
-    fixture(runtime / "play-main-mac.sh", "#!/bin/sh\nexec \"$HALFWAVE_WINE/bin/wine\" \"$HALFWAVE_ENGINE\" run --execute \"$@\"\n", executable=True)
+    fixture(runtime / "gdk-run.exe", "test fixture")
+    fixture(runtime / "metal/x86_64-windows/macbox_metal.dll", "stub")
+    fixture(runtime / "metal/x86_64-unix/macbox_metal.so", "stub")
+    fixture(runtime / "macbox-defaults.sh", "d MACBOX_DSTORAGE_WORKERS 6\n")
 
     check(command, [], 1, ["Import the Apple Game Porting Toolkit"], env)
     check(command, ["--import-gptk", str(root / "absent.dmg")], 1, ["Select an Apple Game Porting Toolkit disk image"], env)
 
     fixture(wine / "lib/external/D3DMetal.framework/Versions/A/D3DMetal", "stub")
+    fixture(wine / "lib/external/D3DMetal.framework/Versions/A/Resources/libmetalirconverter.dylib", "stub")
     fixture(wine / "lib/wine/x86_64-windows/d3d12.dll", "stub")
     fixture(wine / "bin/wine", fake_wine, executable=True)
-    check(command, [], 0, ["VIctory runs", "No game directory supplied"], env)
-    check(command, game_args, 1, ["game directory cannot be opened"], env)
-    game.mkdir()
-    check(command, game_args + ["--launch"], 1, ["MISSING  Readable game_scarlett_master.exe"], env)
+    check(command, [], 0, ["MacBox GDK runs", "No title executable supplied"], env)
+    check(command, title_args, 1, ["Select a readable local title executable"], env)
 
-    fixture(game / "game_scarlett_master.exe", "MZ synthetic test header")
-    fixture(game / "appdata0.rpf", "incorrect archive")
-    fixture(root / "fixture-hash", "wrong")
-    (game / "pack").mkdir()
-    check(command, game_args, 1, ["could not be verified", "MISSING  Readable RPF9"], env)
+    fixture(executable, "MZ synthetic test header")
+    fixture(root / "fixture-kind", "dll")
+    check(command, title_args + ["--launch"], 1, ["could not inspect"], env)
 
-    fixture(game / "appdata0.rpf", "9FPR synthetic test header")
-    fixture(root / "fixture-hash", expected)
-    wine_path = "Z:" + str(game.resolve()).replace("/", "\\")
-    check(command, game_args, 0, ["Executable matches", "RPF9 header"], env)
-    check(command, game_args + ["--launch"], 0, [
-        f"exe={wine_path}\\game_scarlett_master.exe", f"game={wine_path}", "args=--console|series-s"
+    fixture(root / "fixture-kind", "exe")
+    wine_dir = "Z:" + str(executable.parent.resolve()).replace("/", "\\")
+    check(command, title_args, 0, ["recognizes the selected", "does not establish title compatibility"], env)
+    check(command, title_args + ["--launch"], 0, [
+        f"exe={wine_dir}\\sample.exe", f"game={wine_dir}", "args=--console|series-s"
     ], env)
 print("Precompiled launcher smoke checks passed.")

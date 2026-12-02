@@ -2,43 +2,23 @@
 
 [简体中文](README.md) · **English**
 
-**[Download the macOS 0.2.1 preview (DMG)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-0.2.1.dmg)** · [Corresponding source code (ZIP)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-Source-0.2.1.zip)
+RVIX wave is an Apple Silicon launcher for Xbox Series GDK compatibility. The current source uses [MacBox GDK](https://github.com/0xjohnnydev/macbox-gdk) and its native Metal path. See the [pinned upstream revision](upstream.txt) and the [launch flow](docs/architecture.en.md).
 
-An unofficial desktop launcher based on the [Halfwave compatibility project](https://github.com/halfwave50/VIctory-macOS-halfwave50). The preview bundles precompiled VIctory and Wine. You can run it without a source checkout, Cargo, Homebrew, or Xcode.
+**Previous release** · [0.2.1 preview (DMG)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-0.2.1.dmg) · [Corresponding source (ZIP)](https://github.com/Rzz01/halfwave-mac-launcher/releases/download/v0.2.1/RVIX-wave-Source-0.2.1.zip). The 0.2.1 release uses the legacy Halfwave engine. See the [release notes](https://github.com/Rzz01/halfwave-mac-launcher/releases/tag/v0.2.1).
 
-[See the launch flow and component responsibilities](docs/architecture.en.md)
+## Build with MacBox
 
-## Requirements
+The build machine needs the Xcode command line tools, Homebrew, Rosetta 2, and Apple Game Porting Toolkit. The current precompiled target is macOS 27.2. App users need Rosetta and a local Apple toolkit disk image.
 
-- Apple Silicon Mac with macOS 27.2 or later
-- Rosetta 2
-- An [Apple Game Porting Toolkit 4.0 beta 3 disk image](https://developer.apple.com/download/all/?q=game%20porting%20toolkit) to import locally
-- A compatible Xbox Series 1.0.2.1 game directory for in-game testing
-
-The DMG contains the launcher and its precompiled open-source runtime. Apple runtime files and game files are supplied locally. The app is ad hoc signed and has not been notarized.
-
-## Getting started
-
-1. Open the DMG and copy RVIX wave to your Mac.
-2. Click **Import Toolkit** (导入工具包) and select the Apple Game Porting Toolkit DMG you downloaded. The app imports the Apple runtime into your local Application Support folder.
-3. Click **Check Environment** (检查环境). To test gameplay, select the compatible game directory and wait for validation before clicking **Launch** (启动).
-
-The launcher uses the upstream D3DMetal path and the 720p Series S profile. VIctory starts and passes its GPU capability check in an isolated environment on the development Mac. Testing on a second Mac and launching the game are still pending.
-
-## Build from source
-
-Download the corresponding source ZIP above and start in the extracted directory. It includes Halfwave at commit `dda1c436907c776ad947fa4708193909d0f78530`, plus the source archives for the CodeWeavers Wine build and its dependencies. The upstream setup script verifies the archives and applies the patches in `tools/macos/patches`. Building from source requires a development environment.
-
-```bash
-mkdir -p halfwave/target/crossover halfwave/target/deps-src
-cp upstream-source-archives/crossover-sources-*.tar.gz halfwave/target/crossover/
-cp upstream-source-archives/{SDL2,freetype,gmp,gnutls,nettle}-*.tar.* halfwave/target/deps-src/
-cd halfwave
-./setup.sh
-cd ..
-./package-runtime.sh ./halfwave ./Runtime
-./build.sh ./Runtime ./halfwave 'RVIX wave.app'
+```sh
+git clone "$(sed -n '1p' upstream.txt)" macbox-gdk
+git -C macbox-gdk checkout --detach "$(sed -n '2p' upstream.txt)"
+(cd macbox-gdk && ./setup.sh)
+./package-runtime.sh ./macbox-gdk ./Runtime
+./build.sh ./Runtime 'RVIX wave.app'
 python3 smoke.py ./preflight.sh
 ```
 
-The packaging script stages a clean Wine installation from its build output, relocates the bundled libraries, and copies precompiled VIctory. It leaves out the Apple runtime. The launcher license is available in [LICENSE](LICENSE).
+The app imports the Apple runtime from a local disk image. Click **Choose executable** (选择程序), choose an AMD64 PE executable you are authorized to use, and run the environment check. Passing the file check means MacBox can parse the executable. Gameplay compatibility depends on MacBox and requires testing per title.
+
+[MacBox GDK source provenance](https://github.com/0xjohnnydev/macbox-gdk/blob/68188b2acfd7cd29d883affc01f75e084e72ff60/docs/provenance.md) · [Launcher license](LICENSE)
